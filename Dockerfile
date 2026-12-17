@@ -1,13 +1,9 @@
-# Build the web export
-FROM node:20-alpine AS build
+FROM node:20
 WORKDIR /app
-COPY server/package*.json ./
+COPY package*.json ./
+COPY server/ server/
+COPY public/ public/
 RUN npm install
-COPY . .
-RUN npx expo export --platform web
-
-# Serve it
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 3000
+CMD ["node", "server.js"]
 
