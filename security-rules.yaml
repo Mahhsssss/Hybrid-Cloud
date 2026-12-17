@@ -1,0 +1,8 @@
+rules:
+  common:
+    - port: 22        # SSH 
+    - port: 8080      # Jenkins UI
+  public:
+    - port: 80        # app, public mode
+  private:
+    - port: 80        # explicitly denied in private mode
