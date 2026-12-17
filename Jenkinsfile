@@ -36,7 +36,7 @@ pipeline {
             fi
 
             # apply editable rules from security-rules.yaml
-            ./apply-ufw.sh "$DEPLOY_MODE"
+            bash ./apply-ufw.sh "$DEPLOY_MODE"
         '''
     }
 }
