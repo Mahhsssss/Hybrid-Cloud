@@ -13,7 +13,7 @@ pipeline {
             steps { checkout scm }
         }
         stage('Build image') {
-            steps { sh 'docker build -t $APP_NAME .' }
+            steps { sh 'docker build -t $APP_NAME ./server' }
         }
         stage('Deploy') {
             steps {
