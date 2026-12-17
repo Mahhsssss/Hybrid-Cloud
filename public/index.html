@@ -32,8 +32,26 @@
   </style>
 </head>
 <body>
+
+  <div id="mode-badge">Loading…</div>
+
+<script>
+  fetch('/api/mode')
+    .then(r => r.json())
+    .then(d => {
+      const badge = document.getElementById('mode-badge');
+      badge.textContent = d.mode.toUpperCase() + ' MODE';
+      badge.className = d.mode === 'public' ? 'badge-public' : 'badge-private';
+    });
+</script>
+
+<style>
+  .badge-public  { background:#e8f5e9; color:#2e7d32; border:1px solid #66bb6a; }
+  .badge-private { background:#fff3e0; color:#e65100; border:1px solid #ffa726; }
+</style>
+  
   <div class="wrap">
-    <h1>GreenVault</h1>
+    <h1>Hybrid Cloud</h1>
     <p class="sub">Hybrid Cloud dashboard</p>
 
     <div class="card">
