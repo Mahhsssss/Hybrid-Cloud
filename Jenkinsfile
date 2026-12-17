@@ -30,10 +30,20 @@ pipeline {
             docker rm -f $APP_NAME || true
 
             if [ "$DEPLOY_MODE" = "private" ]; then
-                docker run -d --name $APP_NAME -p 127.0.0.1:8081:3000 --restart unless-stopped $APP_NAME
+                # Deploy code and run container on the remote private VM
+                scp -r public server Dockerfile ubuntu@100.77.57.16:~/app
+                ssh -o StrictHostKeyChecking=no ubuntu@100.77.57.16 "
+                    cd ~/app
+                    docker rm -f $APP_NAME || true
+                    docker build -t $APP_NAME .
+                    docker run -d --name $APP_NAME -p 8081:3000 --restart unless-stopped $APP_NAME
+                "
             else
+                # public deploy (stays on EC2)
                 docker run -d --name $APP_NAME -p 80:3000 --restart unless-stopped $APP_NAME
+                bash ./apply-ufw.sh public
             fi
+
 
             # apply editable rules from security-rules.yaml
             bash ./apply-ufw.sh "$DEPLOY_MODE"
