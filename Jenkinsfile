@@ -27,29 +27,34 @@ pipeline {
         stage('Deploy') {
     steps {
         sh '''
-            docker rm -f $APP_NAME || true
-
             if [ "$DEPLOY_MODE" = "private" ]; then
-                # Deploy code and run container on the remote private VM
-                scp -r public server Dockerfile ubuntu@100.77.57.16:~/app
-                ssh -o StrictHostKeyChecking=no ubuntu@100.77.57.16 "
-                    cd ~/app
-                    docker rm -f $APP_NAME || true
-                    docker build -t $APP_NAME .
-                    docker run -d --name $APP_NAME -p 8081:3000 --restart unless-stopped $APP_NAME
-                "
+                # Create the app directory on the private VM
+                ssh -i /var/lib/jenkins/.ssh/id_ed25519 \
+                    -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no \
+                    vboxuser@100.77.57.16 \
+                    "mkdir -p /home/vboxuser/app"
+
+                # Copy the application files to the private VM
+                scp -i /var/lib/jenkins/.ssh/id_ed25519 \
+                    -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no \
+                    -r public server Dockerfile \
+                    vboxuser@100.77.57.16:/home/vboxuser/app/
+
+                # Build and run the app on the private VM only
+                ssh -i /var/lib/jenkins/.ssh/id_ed25519 \
+                    -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no \
+                    vboxuser@100.77.57.16 \
+                    "set -e; cd /home/vboxuser/app; docker rm -f myapp 2>/dev/null || true; docker build -t myapp .; docker run -d --name myapp -p 127.0.0.1:8081:3000 --restart unless-stopped myapp"
             else
-                # public deploy (stays on EC2)
-                docker run -d --name $APP_NAME -p 80:3000 --restart unless-stopped $APP_NAME
+                # Public deploy stays on EC2
+                docker rm -f "$APP_NAME" || true
+                docker run -d --name "$APP_NAME" -p 80:3000 --restart unless-stopped "$APP_NAME"
                 bash ./apply-ufw.sh public
             fi
-
-
-            # apply editable rules from security-rules.yaml
-            bash ./apply-ufw.sh "$DEPLOY_MODE"
         '''
     }
 }
+
 
 
     }
